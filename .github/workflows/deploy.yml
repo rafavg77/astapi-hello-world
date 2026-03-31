@@ -35,4 +35,12 @@ jobs:
         run: docker compose up -d --build --remove-orphans
 
       - name: Verify health endpoint
-        run: curl -fsS http://192.168.71.104:8000/health
+        run: |
+          for i in {1..15}; do
+            if curl -fsS http://192.168.71.104:8000/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Health check failed after retries"
+          exit 1
