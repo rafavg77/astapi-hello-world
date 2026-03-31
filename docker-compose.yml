@@ -1,0 +1,15 @@
+services:
+  app:
+    container_name: astapi-hello-world
+    build:
+      context: .
+    image: astapi-hello-world:latest
+    restart: unless-stopped
+    ports:
+      - "192.168.71.104:8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

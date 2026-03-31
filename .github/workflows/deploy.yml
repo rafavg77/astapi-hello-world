@@ -1,0 +1,38 @@
+name: CI and Deploy
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  validate:
+    name: Build image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t astapi-hello-world:ci .
+
+  deploy:
+    name: Deploy to LXC 104
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on:
+      - self-hosted
+      - linux
+      - x64
+      - ct104
+      - astapi-hello-world
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Deploy with Docker Compose
+        run: docker compose up -d --build --remove-orphans
+
+      - name: Verify health endpoint
+        run: curl -fsS http://192.168.71.104:8000/health
